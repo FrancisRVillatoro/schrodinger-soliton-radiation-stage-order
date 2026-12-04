@@ -1,0 +1,98 @@
+Phase 3G. Criteria fixed before computing anything of this phase below tau = 2^-6 = 1/64.
+
+Done before freezing (and only this).  (1) relax_arb_f3g.py is relax_arb_f3f.py of phase 3F with explicit loops for five
+stages; defecto_arb_f3g.py is defecto_arb_f3c.py with n_stages accepting "g10"; p3.py is unchanged.  On a small grid
+(L = 80, N = 1024, 128 bits, tau = 1/64, soliton B) the five-stage loops and the generic loops give identical increments
+for both roots in three steps (differences exactly zero in double precision).  (2) tau = 1/64, soliton B, both roots,
+on the grid of the phase-3C rule (L = 120, N = 1536, 192 bits), one step: S_0 = 0.74168443287025 (behind) and
+0.82212111604590 (ahead), equal to the one-step defect of defecto_arb_f3g.defect_arb on the same grid (S_0/S_D - 1 = 0
+in double precision).  (3) Group-velocity constant of the grid rule: max 2 sqrt(y) theta'(y) = 4.9505 (at y = 7.146).
+(4) Blind timing: two steps at tau = 2^-12 for both roots, printing only cpu time, iteration counts and peak memory (10
+and 9 iterations, 22.5 s with set-up, 313 MB per process), and, for calibration, two steps of Gauss8 with the same code
+on the phase-3F grid of soliton B behind at tau = 2^-12 (10 and 10 iterations, 15.0 s).  With the Picasso time of that
+Gauss8 run in phase 3F (1306 s), the Gauss10 runs at tau = 2^-12 should take about 35 minutes, and the whole job (stage
+checks after stage main) about 45 minutes.  No value of S at tau < 1/64 was printed or stored, and no plateau was
+computed at any tau.
+
+Question.  What is the limit as tau -> 0 of the Gauss10 factor S = A/A_B of its two resonant roots m = 1, behind the
+soliton (k_r < 0) and ahead of it (k_r > 0), in soliton B?  Is it 5/7 = 0.714286, the value s/(s+2) of the conjecture
+formulated after phase 3F from the limits of Gauss6 (0.6000 = 3/5) and Gauss8 (0.6667 = 2/3)?  Do the two roots share
+it and approach it from opposite sides, as in Gauss8?
+
+Background.  For Gauss10 R(z) = P(z)/P(-z), P(z) = 1 + z/2 + z^2/9 + z^3/72 + z^4/1008 + z^5/30240.  The imaginary part
+of P(-iy), -y/2 + y^3/72 - y^5/30240, vanishes at y^2 = 210 -+ sqrt(28980): theta(y) = 2 pi at
+y* = (210 - sqrt(28980))^(1/2) = 6.30594, with theta'(y*) = 0.968219, and theta = 4 pi at y = 19.4996 (theta -> 5 pi as
+y -> infinity).  As tau -> 0 the two roots m = 1 tend to y* with |k_r| ~ sqrt(y*/tau) and
+y* - y_r ~ +- y* c / (theta'(y*) |k_r|) = +- 6.51 c / |k_r| (root behind below y*, root ahead above).  The roots m = 2,
+near y = 19.50, have exponents E larger by the factor (19.50/6.306)^(1/2) = 1.76 and are not computed.  The limits
+found so far: Gauss4 0.5750 (phase 3D, approached as tau^(2/3); its resonance lies at y -> infinity); Gauss6 0.6000
+(phase 3E, root behind, solitons A and B, approached as tau); Gauss8 (phase 3F) Aitken limits 0.66663 +- 0.00005 for both
+roots of B and 0.66643 and 0.66611 for A, and for the mean of the two roots 0.666666 (B) and 0.666665 (A).  In Gauss8 the
+two roots carry tau^(1/2) terms of opposite signs (-0.136 and +0.137 in B, -0.182 and +0.185 in A, about 0.35 times the
+kinematic estimate -+ S_inf (c/2) / sqrt(y*)), which cancel in the mean of the two roots; the mean converges as tau.
+The conjecture S_inf = s/(s+2) was read off Gauss6 and Gauss8 after seeing the data; it does not hold for Gauss4
+(1/2), whose resonance is not at a finite y*.  This phase is its first test with a prediction made before computing.
+Soliton B alone: phase 3F found the same limit in A and B, and B gave uncertainties 4 and 24 times smaller (behind and
+ahead) on smaller grids.
+
+Quantity, computation and estimator: those of phase 3F (predicciones_f3f.txt) with Gauss10:
+  S_n, S_inst,n, S(tau) = median of S_inst,n over the second half of the run, u(tau), breathing, as in phase 3D;
+  relax_arb_f3g.relax_arb with the box lengthened by less than 2 pi / |k_r| so that k_r is a grid wavenumber and the
+  projection taken from that mode; stage iteration stopped with the k_r criterion (1e-13, 1e-16, at least 4).
+Soliton B (c = 3, eta = 1.25); roots behind (b) and ahead (a): the roots m = 1 with k < 0 and k > 0 closest to c/2
+(calc_f3g.roots); tau = 2^-k, k = 6 .. 12 (1/64 .. 1/4096); NSTEPS = 400; 14 runs.  Grid and precision from
+calc_f3g.grid_f3g (rule of phase 3D with the group velocity of Gauss10, whose maximum is 4.9505 / sqrt(tau) + c);
+`python3 calc_f3g.py grids` lists them (L before the lengthening, at most 2 pi / |k_r|):
+  B  b: k = 6: L 600, N 6912, 192 bits | 7: 410, 6144, 192 | 8: 290, 5120, 224 | 9: 200, 4608, 256 | 10: 150, 4608, 288 |
+        11: 120, 5120, 352 | 12: 130, 7680, 448   (k_r = -18.52, -26.85, -38.62, -55.27, -78.80, -112.09, -159.16)
+     a: 600, 7680, 192 | 410, 6144, 192 | 290, 6144, 224 | 200, 5120, 256 | 150, 5120, 288 | 120, 5120, 352 |
+        130, 7680, 448                      (k_r = 21.64, 29.96, 41.73, 58.37, 81.90, 115.19, 162.26)
+
+Acceptance (rows_f3g_main.jsonl and rows_f3g_checks.jsonl).
+  A1  S_0 equals the one-step defect of defecto_arb_f3g.defect_arb (grid rule of phase 3C, computed in this phase)
+      within 1e-8 relative, in all 14 runs.
+  A3  every run clean (breathing < 1 %) and flat (spread <= 2e-4 and |drift| <= 2e-4).  A run failing A3 is repeated
+      once with twice the steps (box enlarged by the same rule) and its plateau taken from the second half of the
+      longer run; the repetition is reported.
+  A4  tau = 2^-12, both roots, first 60 steps with 64 more bits and tolerances 1e-16 and 1e-19:
+      max_n |S_n'/S_n - 1| <= 1e-6.
+  A5  tau = 2^-11, both roots, first 60 steps with L and N multiplied by 1.5 (same spacing), and with N multiplied by
+      1.5 (finer spacing): max_n |S_n'/S_n - 1| <= 1e-6 in each.
+  A6  stage iteration until every Fourier increment is below 1e-13 |delta_B| / h (criterion "sup"): tau = 2^-9 (30
+      steps) and tau = 2^-12 (10 steps), both roots: max_n |S_n'/S_n - 1| <= 1e-8.
+  There is no A2: phase 3C did not relax Gauss10.  The relaxation is that of phase 3F, where A2 compared it with the
+  long-double relaxation of phase 3C; the five-stage loops were compared with the generic ones before freezing.
+  The hypotheses use accepted runs only; a verdict that needs a missing tau or an undefined estimate is "undecided".
+
+Estimator.  For each root S_j = S(2^-(6+j)), j = 0 .. 6; D_j = S_j - S_{j-1}; r_j = D_j / D_{j-1}; p_j = -log2 r_j;
+Aitken limits S_inf^(j) = S_j - D_j^2 / (D_j - D_{j-1}), j = 2 .. 6.  S_inf = S_inf^(6) if 0 < r_6 < 1, otherwise not
+defined; uncertainty delta = |S_inf^(6) - S_inf^(5)|.  The same estimator applied to the mean of the two roots,
+M_j = (S_j(b) + S_j(a)) / 2, gives M_inf and delta_M.  (In phase 3F the mean was an a posteriori quantity; here it is
+fixed in advance, because in Gauss8 it cancels the tau^(1/2) terms of the two roots.)
+
+Hypotheses.
+  L57  (primary) the limit of the mean is 5/7: M_inf is defined and |M_inf - 5/7| <= max(2 delta_M, 1e-4).
+  L57r each root: S_inf is defined and |S_inf - 5/7| <= max(2 delta, 1e-3), for the root behind and for the root
+       ahead.
+  BR   the two roots have the same limit: |S_inf(b) - S_inf(a)| <= max(2 sqrt(delta_b^2 + delta_a^2), 1e-3).  (Floor
+       1e-3 instead of the 0.01 of phase 3F, where B reached 3e-6.)
+  DI8  direct test of the dependence on the method: the root behind grows at every halving, S_j(b) > S_{j-1}(b) for
+       j = 1 .. 6, and S_6(b) - 0.6667 > 2 u_6(b).  Then the Gauss10 factor at tau = 2^-12 already exceeds the Gauss8
+       limit, without extrapolation.
+  OS   the two roots approach from opposite sides: D_j(b) > 0 > D_j(a) for j = 4, 5, 6.
+  LAW  the law of Gauss8: 0 < r_6 < 1 and |p_6 - 1/2| <= 0.15 for each root, and 0 < r_6 < 1 and |p_6 - 1| <= 0.15 for
+       the mean.
+
+Expectation, not a criterion.  If the conjecture holds, M_inf = 0.71429 and both roots tend to it, the root behind from
+below and the root ahead from above.  If the tau^(1/2) coefficients keep the ratio 0.35 to the kinematic estimate found
+in Gauss8 (an a posteriori ratio, without theory), they are -+0.35 (5/7)(3/2)/sqrt(y*) = -+0.149, and S_6 ~ 0.712
+behind and 0.717 ahead.  Two other laws that fit Gauss6 and Gauss8 give different values: a law linear in s gives
+0.7333, and a power law in theta'(y*), S = 1/(1 + a theta'(y*)^(-p)), gives 0.682; both lie more than 0.019 from 5/7,
+far beyond the uncertainties of phase 3F.  DI8, OS and LAW are expected to hold.
+
+Interpretation fixed in advance.  L57 holding means that the conjecture survives a prediction made before computing,
+for the third method with a finite resonance point; it remains a conjecture without derivation.  L57 failing with a
+defined estimate refutes it in this form: the values 3/5 and 2/3 would then be those of another law, and the measured
+limit of Gauss10 is reported.  L57r and BR say whether each root reaches the value by itself, without the cancellation
+in the mean.  DI8 holding means that the limit depends on the method for a fourth method.  OS and LAW say whether the
+structure found in Gauss8 (opposite tau^(1/2) terms that cancel in the mean) is general.

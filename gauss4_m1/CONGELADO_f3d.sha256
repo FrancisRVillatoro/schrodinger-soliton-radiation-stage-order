@@ -1,0 +1,6 @@
+b0318dd8eecda6f0cca22d0e63d1e538a43da6e1cab6f7f39d4ecc83761a9007  predicciones_f3d.txt
+5d615c025f8e2f9064cbd5b2affc655609bdd99e39a0a14b913c83c42637d1e6  relax_arb_f3d.py
+f1a17a5e00a865a596e839fcbbe10770bd54effe32a0cd8328f5b968745ad4c1  calc_f3d.py
+047b6194e4e02281e3dfc0733a71a0dacd87d1d26e7e29d5b48125f3e68bcd92  p3.py
+f376f89ca9ccffc62e05f369ea8feaf4acfc18e4a93d8f9bd724485981f3ecf5  defecto_arb_f3c.py
+# congelado 2026-11-14T14:12:49Z, antes de cualquier cálculo de la fase con tau < 0.016

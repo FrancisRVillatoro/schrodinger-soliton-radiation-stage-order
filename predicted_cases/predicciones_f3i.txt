@@ -1,0 +1,188 @@
+Phase 3I. Criteria fixed before computing anything of this phase below tau = 2^-6 = 1/64.
+
+Purpose.  A priori tests of three predictions frozen in phase 3H (predicciones_teoria_f3h.txt, CONGELADO_f3h.sha256,
+2026-11-28T13:57:14Z) for the limit as tau -> 0 of the factor S = A/A_B, the radiation emitted per step at a resonant
+root k_r by the relaxed numerical soliton relative to the Born estimate of the same step (definitions of phase 3D):
+  T1 (P2)  Gauss8, the root m = 2 behind the soliton: degenerate, S_inf = D(6) = 0.7362970987;
+  T2 (P1)  Gauss10, the two roots m = 2: non-degenerate, S_inf = 5/7 = 0.714286, the value of its roots m = 1 (phase 3G);
+  T3 (P3)  Lobatto IIIA with four stages, the two roots m = 1: non-degenerate with stage order 4, S_inf = 2/3 = 0.666667,
+           where Gauss6, with the same stability function and stage order 3, gives 3/5 (phase 3E).
+Soliton B (c = 3, eta = 1.25) only: the theory does not depend on the soliton, and phases 3D-3F found the same limits in
+A and B.
+
+Done before freezing (and only this).
+(1) Code.  relax_arb_f3i.py is relax_arb_f3g.py with the tableau taken from defecto_arb_f3i.tableau_method and the linear
+    phase of "l4" taken from "g6"; defecto_arb_f3i.py is defecto_arb_f3g.py with the Lobatto IIIA-4 tableau (A singular,
+    first row zero; stiffly accurate, so d = e_4 replaces b^T A^{-1} in the update u_{n+1} = u_n + d^T (U - 1 u_n), which
+    then gives u_{n+1} = U_4) and an optional explicit update u_{n+1} = u_n + tau b^T F(U) in direct_arb; calc_f3i.py is
+    calc_f3g.py with the three series, the roots of index m and a single stage that runs every job (a job that raises
+    is written with its traceback to rows_f3i_errors.jsonl and the others go on); p3.py is unchanged.
+(2) prevalidacion_f3i.py, output in prevalidacion_f3i.out (96 s):
+    - Lobatto IIIA-4 at 256 bits: B(k) holds for k <= 6 (residuals <= 9e-78; B(7) 4.8e-4) and C(k) for k <= 4 (C(5)
+      1.8e-3), so the stage order is 4; the first row of A is zero and the last row equals b; |R_l4(-iy) - R_g6(-iy)|
+      <= 9e-70 for y from 0.5 to 1e4.
+    - The Gauss path is unchanged: two steps of relax_arb_f3i on the grids of the runs Bb2^-12 of phases 3F (Gauss8) and
+      3G (Gauss10) reproduce exactly the stored increments, their phases, k_r and the iteration counts.
+    - tau = 1/64, grid of the phase-3C rule, one step: S_0/S_D - 1 = 0 in double precision for Gauss8 m = 2 behind
+      (S_0 = 0.84766430341751), Gauss10 m = 2 behind (0.82878402452961; at this tau there is no root m = 2 ahead) and
+      Lobatto IIIA-4 behind and ahead (0.82300625154171 and 1.00310809493179).
+    - Lobatto IIIA-4, tau = 1/64, both roots, one step on the sampled soliton without decomposition: the update
+      tau b^T F(U), which does not use d, gives the same transform at k_r as U_4 (relative difference 0 in double
+      precision), and both agree with the defect of defect_arb within 4e-10.
+    - The Born estimate of the code, e0 - d^T M r, equals phi^(k_r) |F(w, chi)| of phase 3H, which uses b and not d,
+      within the working precision (|ratio - 1| <= 3e-54) at the largest and the smallest tau of every series (for
+      Gauss10 at 2^-8 and 2^-12: the series then started at 2^-8 and was shortened afterwards, see T2).
+    - Group-velocity constants max_y 2 sqrt(y) theta'(y): 3.5470 (Gauss6, hence Lobatto IIIA-4), 4.2895 (Gauss8), 4.9505
+      (Gauss10).
+(3) `python3 calc_f3i.py grids` (roots and grids below) and the blind timing `python3 calc_f3i.py timing 2 ...`
+    (timing_f3i.out), which prints only cpu time, iteration counts and peak memory: two steps of l4 Ba2^-6,
+    l4 Ba2^-12, g8m2 Bb2^-6, g8m2 Bb2^-10, g10m2 Ba2^-12 and g8m2 Bb2^-11 took 12, 11, 12, 12-13, 11 and 13 iterations
+    per step and 0.50, 1.0, 0.83, 1.77, 4.8 and 6.0 s per iteration, with a peak memory of 974 MB in the last one.
+    The Picasso time per iteration of the runs of phases 3F and 3G was 0.93 to 1.27 times the local one on the same
+    grids (Gauss8 Ba2^-6 against l4 Ba2^-6, N = 6400 at 192 bits; Gauss8 and Gauss10 Bb2^-12 against the two steps of
+    check 2).  With those ratios and the iteration counts per step of phases 3E-3G (those of Gauss6 for Lobatto
+    IIIA-4, whose first steps take 11 to 12 iterations as in Gauss6; those of Gauss10 and Gauss8 raised by 10 % and
+    30 % for their roots m = 2, whose first steps take 11 and 13 iterations instead of 10), the longest run,
+    g8m2 Bb2^-11, should take 3.7 to 5.1 h on Picasso and sets the duration of the job, and the 81 jobs need 27 to 38
+    cpu hours.
+(4) No value of S at tau < 1/64 was printed or stored, and no plateau was computed at any tau.
+
+Background.
+  Theory (phase 3H).  At a non-degenerate root (finite y_r = tau k_r^2 with theta'(y_r) > 0, so that
+  kappa = |chi| / (2 y theta'(y)) -> 0) the limit is S_inf = q/(q + 2), q the stage order, provided beta_{q+1}(w*) != 0
+  and B(q + 1) holds; at a degenerate root (y_r -> infinity, kappa -> 1/2) it is the universal value D(q + 2) given by
+  the left null vector of N = c tau d/dzeta + C (tau L)^-1 at the pole, D(4) = 0.5749132354 (Gauss4; measured
+  0.574972 +- 0.000048 in A and 0.575013 +- 0.000076 in B), D(5) = 0.6739073219, D(6) = 0.7362970987,
+  D(7) = 0.7789900585.  The theory was derived after the limits of phases 3D-3G were known; T1-T3 are cases it predicted
+  before they were computed.
+  T1.  Gauss8: R(w) = P(w)/P(-w), P(w) = 1 + w/2 + 3 w^2/28 + w^3/84 + w^4/1680, so R(w) = 1 + 40/w + O(w^-2) and
+  theta(y) -> 4 pi from below as y -> infinity.  The root m = 2 behind the soliton solves 4 pi - theta(y) = (nu + c |k|) tau,
+  so |k_r|^3 ~ 40/(c tau^2) and y_r ~ (40/c)^(2/3) tau^(-1/3) -> infinity: |k_r| = 37.64 (tau = 2^-6) to 382.11 (2^-11),
+  y_r = 22.1 to 71.3, v_rel = 2 k theta'(y) - c = -9.31 to -9.03 (-> -3c) and kappa = 0.491 to 0.499.  It is the
+  situation of the root m = 1 of Gauss4 (R = 1 + 12/w + ...), for which phase 3H derived D(4) after seeing the data; with
+  q = 4 the same derivation gives D(6).  The alternative it is tested against is 2/3, the value of the non-degenerate
+  roots m = 1 of Gauss8 (q/(q + 2) with q = 4), which is also the limit of the closed formula of phase 3H that ignores the
+  displacement of the soliton within the step.  There is no root m = 2 ahead of the soliton: 4 pi - theta(y) =
+  (nu - c k) tau has no solution with k > 0, since the right side is negative for k > nu/c and at most nu tau < 0.06 for
+  smaller k, where the left side is close to 4 pi.
+  T2.  Gauss10: theta(y) = 4 pi at y_2 = (210 + sqrt 28980)^(1/2) = 19.4996, with theta'(y_2) = 0.16758 (theta -> 5 pi as
+  y -> infinity).  For the two roots m = 2, |k_r| ~ (y_2/tau)^(1/2) and y_r tends to y_2 from below (root behind) and
+  from above (root ahead).  At leading order kappa = c tau^(1/2) / (2 y^(1/2) theta'(y)), 3.29 times that of the roots
+  m = 1 at the same tau, so the corrections at finite tau are larger: kappa = 0.071 and 0.126 (behind, ahead) at
+  tau = 2^-9 and 0.029 and 0.035 at 2^-12, where the roots m = 1 have 0.0098 and 0.0095 and reach 0.029 and 0.035 only
+  at about 2^-9 and 2^-8 (phase 3H).  At tau = 1/64 there is no root m = 2 ahead (it is born, with a second root m = 2
+  ahead, at a fold between 1/64 and 1/128, where v_rel = 0), and at 1/128 it lies at y = 40.8 with v_rel = 2.3.  The
+  series starts at tau = 2^-9 (root ahead at y_r = 24.4, v_rel = 20.5), the largest tau that enters the estimator below
+  (2^-8, with the root ahead at y_r = 28.0, would enter none of the criteria).  y_r and theta'(y_r) differ from those
+  of the roots m = 1 by factors 3.1 and 5.8.
+  T3.  Lobatto IIIA-4: nodes 0, (5 -+ sqrt 5)/10, 1, weights 1/12, 5/12, 5/12, 1/12, the collocation method on these
+  nodes, with quadrature order 6 and stage order 4; its stability function is the Pade approximant (3,3), that of
+  Gauss6.  Hence the same roots m = 1 as Gauss6 (k_r = -19.33 .. -174.52 behind and 29.02 .. 182.04 ahead), the same
+  y* = sqrt 60 and theta'(y*) = 0.4, the same kappa (0.132 .. 0.020 behind, 0.348 .. 0.022 ahead) and identical grids
+  (those of the runs behind are the grids of the Gauss6 runs of phase 3E); |beta_5(w*)| = 1.667e-4 (phase 3H).  Only
+  the stage order differs, and with it the prediction: 2/3 instead of the 3/5 of Gauss6 (phase 3E: 0.600016 +- 0.000020,
+  soliton B, root behind).  At tau = 1/64 the root ahead lies at y = 13.2 (v_rel = 5.2), close to the fold where it is
+  born with a second root m = 1 ahead (k = 58.8, not computed).
+
+Quantity, computation and estimator: those of phase 3G (predicciones_f3g.txt) with the methods of this phase:
+  S_n, S_inst,n, S(tau) = median of S_inst,n over the second half of the run, u(tau), breathing, as in phase 3D;
+  relax_arb_f3i.relax_arb with the box lengthened by less than 2 pi / |k_r| so that k_r is a grid wavenumber and the
+  projection taken from that mode; stage iteration stopped with the k_r criterion (1e-13, 1e-16, at least 4); NSTEPS =
+  400; grid and precision from calc_f3i.grid_f3i (rule of phase 3D with the group velocity of the method, that of Gauss6
+  for Lobatto IIIA-4).
+Series (calc_f3i.SERIES; roots from calc_f3i.roots, the root of index m and the sign of the branch closest to c/2):
+  g8m2   Gauss8, root m = 2 behind (b), tau = 2^-k, k = 6 .. 11 (6 runs);
+  g10m2  Gauss10, roots m = 2 behind (b) and ahead (a), k = 9 .. 12 (8 runs);
+  l4     Lobatto IIIA-4, roots m = 1 behind (b) and ahead (a), k = 6 .. 12 (14 runs).
+  Grids (`python3 calc_f3i.py grids`; L before the lengthening, at most 2 pi / |k_r|):
+  g8m2  b: k = 6: L 520, N 9216, 224 bits | 7: 360, 9216, 256 | 8: 250, 9216, 320 | 9: 180, 10240, 416 |
+           10: 190, 16384, 576 | 11: 280, 36864, 832   (k_r = -37.64, -59.92, -95.30, -151.46, -240.60, -382.11)
+  g10m2 b: k = 9: 200, 6912, 320 | 10: 150, 7680, 384 | 11: 160, 11520, 512 | 12: 210, 20480, 640
+           (k_r = -92.51, -133.52, -191.75, -274.30)
+        a: 200, 8192, 352 | 150, 8192, 416 | 170, 12288, 512 | 220, 23040, 672   (k_r = 111.72, 152.03, 209.95, 292.35)
+  l4    b: k = 6: 440, 5120, 192 | 7: 300, 4608, 192 | 8: 210, 3840, 224 | 9: 150, 3840, 256 | 10: 120, 4096, 288 |
+           11: 120, 6144, 384 | 12: 140, 9216, 480   (k_r = -19.33, -28.38, -41.27, -59.59, -85.58, -122.40, -174.52)
+        a: 440, 6400, 192 | 300, 5120, 224 | 210, 4608, 224 | 150, 4096, 256 | 120, 4608, 320 | 120, 6144, 384 |
+           150, 10240, 480   (k_r = 29.02, 36.69, 49.13, 67.27, 93.17, 129.94, 182.04)
+
+Acceptance (rows_f3i_main.jsonl and rows_f3i_checks.jsonl), per series.
+  A1  S_0 equals the one-step defect of defecto_arb_f3i.defect_arb (grid rule of phase 3C, computed in this phase)
+      within 1e-8 relative, in every run.
+  A3  every run clean (breathing < 1 %) and flat (spread <= 2e-4 and |drift| <= 2e-4).  A run failing A3 is repeated
+      once with twice the steps (box enlarged by the same rule) and its plateau taken from the second half of the
+      longer run; the repetition is reported.
+  A4  smallest tau of every root (2^-11 for g8m2, 2^-12 for g10m2 and l4), first 60 steps with 64 more bits and
+      tolerances 1e-16 and 1e-19: max_n |S_n'/S_n - 1| <= 1e-6.
+  A5  second smallest tau of every root, first 60 steps with L and N multiplied by 1.5 (same spacing), and with N
+      multiplied by 1.5 (finer spacing): max_n |S_n'/S_n - 1| <= 1e-6 in each.
+  A6  stage iteration until every Fourier increment is below 1e-13 |delta_B| / h (criterion "sup"): tau = 2^-9 (30
+      steps) and the smallest tau (10 steps), every root: max_n |S_n'/S_n - 1| <= 1e-8.
+  There is no A2 (no long-double relaxation exists for these methods); the code was compared with the stored runs of
+  phases 3F and 3G before freezing.  The acceptance is decided per series, since the three tests are independent: a
+  series is accepted when its checks A4-A6 pass and A1 and A3 hold in the runs that enter its criteria (tau <= 2^-8
+  for g8m2, every run of g10m2, tau <= 2^-9 for l4).  The other runs (g8m2 at 2^-6 and 2^-7, l4 at 2^-6 .. 2^-8) are
+  reported with their A1 and A3 and used only descriptively.  A verdict that needs a missing tau or an undefined
+  estimate is "undecided".
+
+Estimator.  For each root, S_j = S(2^-(k0 + j)), j = 0 .. J, k0 the first exponent of its series (6, 9 and 6) and J = 5,
+3 and 6 for g8m2, g10m2 and l4; D_j = S_j - S_{j-1}; r_j = D_j / D_{j-1}; p_j = -log2 r_j; Aitken limits
+S_inf^(j) = S_j - D_j^2 / (D_j - D_{j-1}), j = 2 .. J.  S_inf = S_inf^(J) if 0 < r_J < 1, otherwise not defined;
+uncertainty delta = |S_inf^(J) - S_inf^(J-1)|.  In every series S_inf comes from the three smallest tau.  For the pairs
+of roots (g10m2 and l4), the same estimator applied to the mean of the two roots, M_j = (S_j(b) + S_j(a)) / 2, gives
+M_inf and delta_M, as in phase 3G.
+
+Hypotheses.
+  T1 (g8m2, root behind)
+    D6   (primary) S_inf is defined, 2 delta <= 0.01 and |S_inf - D(6)| <= max(2 delta, 5e-4).  It fails if S_inf is
+         defined, 2 delta <= 0.01 and the inequality does not hold; otherwise it is undecided.  (Floor: in Gauss4, the
+         same estimator over six tau with |k_r| from 25 to 252 ended 1.0e-4 from D(4) with delta = 7.6e-5, soliton B;
+         here |k_r| goes from 38 to 382.  The condition on delta keeps a poorly determined estimate from passing: the
+         nearest alternatives, 2/3, D(5) and D(7), lie 0.043 to 0.070 from D(6).)
+    ND   the non-degenerate value is excluded without extrapolation: S_5 - 2/3 >= 0.02 and S_5 - 2/3 > 2 u_5.
+    LAW1 0 < r_5 < 1 and |p_5 - 2/3| <= 0.15 (approach as tau^(2/3), as in Gauss4).
+  T2 (g10m2, roots behind and ahead)
+    M57  (primary) M_inf is defined and |M_inf - 5/7| <= max(2 delta_M, 2e-4).  (Floor twice that of phase 3G: over
+         the three smallest tau the roots m = 2 have the kappa of the roots m = 1 at tau = 2^-6 .. 2^-9, and in phase 3G
+         the estimator applied to the mean over tau = 2^-6 .. 2^-8 ended 9e-5 from 5/7.)
+    M57r each root: S_inf is defined and |S_inf - 5/7| <= max(2 delta, 2e-3).
+    BR2  the two roots have the same limit: |S_inf(b) - S_inf(a)| <= max(2 sqrt(delta_b^2 + delta_a^2), 2e-3).
+    OS2  the two roots approach from opposite sides: D_j(b) > 0 > D_j(a) for j = 1, 2, 3 (tau = 2^-9 .. 2^-12).
+    LAW2 0 < r_3 < 1 and |p_3 - 1/2| <= 0.15 for each root, and 0 < r_3 < 1 and |p_3 - 1| <= 0.15 for the mean.
+    K2   the size of the tau^(1/2) term: a_H = H_3 / tau_3^(1/2), with H_j = (S_j(a) - S_j(b)) / 2 and tau_3 = 2^-12,
+         against the same quantity for the roots m = 1 at the same tau, 0.1581 (phase 3G).  If it scales with kappa,
+         a_H = 3.29 x 0.1581 = 0.519; if it scales with the kinematic estimate S_inf (c/2) / y^(1/2) of phases 3F and 3G,
+         a_H = 0.569 x 0.1581 = 0.090.  Verdict "kappa" if |a_H / 0.519 - 1| <= 0.25, "kinematic" if
+         |a_H / 0.090 - 1| <= 0.25, "neither" otherwise.  (Neither law is derived: phase 3H left the tau^(1/2) terms
+         unexplained, and its closed formula gives them with the wrong sign.)
+  T3 (l4, roots behind and ahead)
+    L23  (primary) M_inf is defined and |M_inf - 2/3| <= max(2 delta_M, 1e-4).
+    L23r each root: S_inf is defined and |S_inf - 2/3| <= max(2 delta, 1e-3).
+    BR3  |S_inf(b) - S_inf(a)| <= max(2 sqrt(delta_b^2 + delta_a^2), 1e-3).
+    NG6  at equal tau the factor of the root behind exceeds that of Gauss6 (phase 3E, soliton B, root behind, same k_r
+         and same grid) by at least half the predicted difference of the limits, S_j(b) - S_j(Gauss6) >=
+         (2/3 - 3/5) / 2 = 0.0333, for j = 4, 5, 6 (tau = 2^-10 .. 2^-12; S(Gauss6) = 0.598907, 0.599440, 0.599717).
+         Without extrapolation, it shows that two methods with the same stability function, the same resonant roots
+         and the same grids radiate differently.
+    Reported without a criterion: the law of each root (r_6, p_6) and the half difference H_j, since Gauss6, with the
+    same R, approached its limit as tau without a tau^(1/2) term (phase 3E, root behind), while Gauss8 and Gauss10
+    approached theirs as tau^(1/2) with opposite signs in the two roots.
+
+Interpretation fixed in advance.  D6 holding means that the degenerate branch of the theory survives a prediction made
+before computing, for a second method and a root of another index; D6 failing with a decided estimate refutes it in
+this form, and ND says whether the degeneracy still moves the limit away from 2/3.  M57 holding means that the limit
+is the same for the roots m = 1 and m = 2 of Gauss10, although y_r and theta'(y_r) differ by factors 3.1 and 5.8, so
+that it depends on the method only through its stage order; M57r and BR2 say whether each root reaches it by itself.
+L23 holding, together with NG6, means that two methods with the same stability function have different limits and
+that the difference is the one the stage order predicts; L23 failing with M_inf near 3/5 would mean that the limit is
+set by R and not by the stage order, which refutes the theory at its core.  Failures are reported as such; the theory
+is not adjusted to the data of this phase.
+
+Expectation, not a criterion.  T1: approach as tau^(2/3) (LAW1).  T2: the root behind from below and the root ahead
+from above (OS2), each as tau^(1/2), and the mean as tau (LAW2).  T3: no law is expected; the limits 2/3 (L23) and the
+separation from Gauss6 (NG6) are.
+
+Job.  One Slurm job (job_f3i.sh, run_f3i.sh): the 28 relaxations, the 25 checks A4-A6 and the 28 one-step defects in a
+single pool of 16 processes, longest first (order of calc_f3i.cost).  Simulated with the estimated times in that order,
+the job lasts as long as its longest run from 12 processes up; 16 leave room for errors of a factor 2 in the other
+estimates.  --time=06:00:00 (the upper estimate 5.1 h of the longest run plus 18 %) and --mem=20G (at most about
+13 GB for the 16 largest jobs running together, scaled from the measured peaks).

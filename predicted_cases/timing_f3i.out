@@ -1,0 +1,18 @@
+timing l4 Ba2^-6 step 0 it=12 t=9s
+timing l4 Ba2^-6 step 1 it=12 t=15s
+timing l4 Ba2^-6: L=440.10 N=6400 prec=192 E=34.6 vmax=31.4 n_box=403 its=[12, 12] cpu=15.4s peak_rss=281MB
+timing l4 Ba2^-12 step 0 it=11 t=15s
+timing l4 Ba2^-12 step 1 it=11 t=26s
+timing l4 Ba2^-12: L=150.01 N=10240 prec=480 E=226.9 vmax=230.0 n_box=1202 its=[11, 11] cpu=26.2s peak_rss=315MB
+timing g8m2 Bb2^-6 step 0 it=12 t=13s
+timing g8m2 Bb2^-6 step 1 it=12 t=23s
+timing g8m2 Bb2^-6: L=520.00 N=9216 prec=224 E=49.2 vmax=37.3 n_box=401 its=[12, 12] cpu=22.7s peak_rss=315MB
+timing g8m2 Bb2^-10 step 0 it=12 t=30s
+timing g8m2 Bb2^-10 step 1 it=13 t=53s
+timing g8m2 Bb2^-10: L=190.01 N=16384 prec=576 E=304.2 vmax=140.3 n_box=624 its=[12, 13] cpu=53.1s peak_rss=400MB
+timing g10m2 Ba2^-12 step 0 it=11 t=64s
+timing g10m2 Ba2^-12 step 1 it=11 t=117s
+timing g10m2 Ba2^-12: L=220.02 N=23040 prec=672 E=365.5 vmax=319.8 n_box=1267 its=[11, 11] cpu=117.3s peak_rss=736MB
+timing g8m2 Bb2^-11 step 0 it=13 t=93s
+timing g8m2 Bb2^-11 step 1 it=13 t=171s
+timing g8m2 Bb2^-11: L=280.00 N=36864 prec=832 E=482.1 vmax=197.1 n_box=1309 its=[13, 13] cpu=171.9s peak_rss=974MB

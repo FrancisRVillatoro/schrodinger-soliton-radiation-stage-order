@@ -1,0 +1,25 @@
+Phase 3H. Predictions of the inner theory of the factor S = A/A_B, fixed before computing any of the cases below.
+
+Theory (informe_fase3h).  S is the ratio between the radiation emitted per step at a resonant root k_r by the relaxed
+numerical soliton and the Born estimate of the same step (definitions of phase 3D).  As tau -> 0:
+  (i)  at a non-degenerate root (finite y_r with theta'(y_r) > 0, so that kappa = |chi| / (2 y theta'(y)) -> 0), the limit is
+       S_inf = q/(q + 2), q the stage order of the method, provided the leading stage residual is of order q + 1
+       (beta_{q+1}(w*) != 0 and B(q + 1) satisfied by the quadrature);
+  (ii) at a degenerate root (y_r -> infinity, theta'(y_r) -> 0, kappa -> 1/2), the limit is the universal value D(q + 2) given
+       by the left null vector of N = c tau d/dzeta + C (tau L)^-1 at the pole, D(4) = 0.5749132354, D(5) = 0.6739073219,
+       D(6) = 0.7362970987, D(7) = 0.7789900585, D(8) = 0.8099492464 (teoria_f3h.py, term-by-term summation of the
+       asymptotic series).
+The two roots of a non-degenerate pair share the limit, and neither statement depends on the soliton (c, eta).
+
+Predictions (soliton B, c = 3, eta = 1.25; S defined, computed and extrapolated as in phases 3D-3G):
+  P1  Gauss10, the two roots m = 2 (theta = 4 pi at y = 19.4996, theta' = 0.16758): non-degenerate, q = 5,
+      S_inf = 5/7 = 0.714286.
+  P2  Gauss8, the root m = 2 behind the soliton (theta -> 4 pi as y -> infinity, R(w) = 1 + 40/w + ...): degenerate, q = 4,
+      S_inf = D(6) = 0.736297.
+  P3  Lobatto IIIA with four stages (nodes 0, (5 -+ sqrt 5)/10, 1): its stability function is that of Gauss6, so it has
+      the same y* = sqrt 60 and the same roots m = 1, but its stage order is 4: S_inf = 2/3 = 0.666667, where Gauss6 gives
+      3/5 = 0.600000.
+  P4  Gauss12: roots m = 1 and m = 2, S_inf = 3/4 = 0.750000; root m = 3 (degenerate), S_inf = D(8) = 0.809949.
+Expected, not derived: at a degenerate root the approach to the limit is of order tau^(2/3), as for Gauss4; at
+non-degenerate roots the corrections are of order tau^(1/2), proportional to c and of opposite signs in the two roots.
+The acceptance checks, tolerances and grids of each test are fixed in the phase that computes it, before computing.

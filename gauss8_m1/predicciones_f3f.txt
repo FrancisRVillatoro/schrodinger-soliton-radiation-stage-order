@@ -1,0 +1,99 @@
+Phase 3F. Criteria fixed before computing anything of this phase below tau = 2^-6 = 1/64.
+
+Done before freezing (and only this).  (1) relax_arb_f3f.py is relax_arb_f3e.py of phase 3E with explicit loops for four
+stages and with roots ahead of the soliton (k_r > 0, mode index m instead of N - m in the FFT layout).  On a small grid
+(L = 80, N = 1024, 128 bits, tau = 1/64, soliton A) the four-stage loops and the generic loops give identical increments
+for both roots.  (2) tau = 1/64, soliton A, both roots, on the grid of the phase-3C relaxation (L = 240, N = 6144, 192
+bits), 12 steps: S_0 = 0.72558914496061 (behind) and 0.82901564808459 (ahead), identical to 14 digits to the one-step
+defect of defecto_arb_f3c.defect_arb computed on the same grid; the first 12 increments agree with the long-double
+relaxation of phase 3C within 8.5e-6 (behind) and 2.6e-5 (ahead).  This is the round-off of that relaxation: the signal
+|delta_B| at this tau is about 1.8e-17, twenty times smaller than for Gauss6, where the agreement was 1.8e-7.  (3) Blind
+timing: two steps at tau = 2^-12 for the four series, printing only cpu time and iteration counts (10 iterations per
+step; 21 s for A and 10.5 s for B, set-up included).  No value of S at tau < 1/64 was printed or stored.
+
+Question.  What is the limit as tau -> 0 of the Gauss8 factor S = A/A_B of its two resonant roots m = 1, behind the
+soliton (k_r < 0) and ahead of it (k_r > 0); is it the same for both roots and for both solitons; and does it differ
+from the limits of Gauss6 (0.6000, phase 3E) and Gauss4 (0.5750, phase 3D)?
+
+Background.  For Gauss8 theta(y) = 2 pi at y* = sqrt(42) = 6.4807 (zero of the imaginary part of
+P(-iy) = 1 - iy/2 - 3y^2/28 + iy^3/84 + y^4/1680), with theta'(y*) = 40/49, and theta -> 4 pi as y -> infinity.  The
+root behind has y_r < y*, the root ahead y_r > y*, and as tau -> 0 both tend to y* and to |k_r| ~ sqrt(y*/tau), with
+y* - y_r ~ +- y* c / (theta'(y*) |k_r|) = +- 7.94 c / |k_r|.  The two have nearly the same exponent E (255.3 and 256.7
+for A at tau = 2^-12), so both radiate comparably at every tau; phase 3B measured both in soliton A (tau >= 0.0138).
+Phase 3E found for Gauss6 (root behind) a limit 0.6000 in both solitons, approached as tau (no tau^(1/2) term), and
+recorded as a conjecture that the limit is set by an inner problem near the complex pole of the soliton at the
+resonance point; if so, the two roots of Gauss8, which tend to the same point y*, share the limit.  The kinematic
+factor |k_r|/|q|, q = k_r - c/2, is below 1 behind and above 1 ahead.
+
+Quantity, computation and estimator: those of phases 3D and 3E (predicciones_f3d.txt and its amendment), with Gauss8:
+  S_n, S_inst,n, S(tau) = median of S_inst,n over the second half of the run, u(tau), breathing, as in phase 3D;
+  relax_arb_f3f.relax_arb with the box lengthened by less than 2 pi / |k_r| so that k_r is a grid wavenumber and the
+  projection taken from that mode; stage iteration stopped with the k_r criterion (1e-13, 1e-16, at least 4).
+Solitons A (c = 4, eta = 1) and B (c = 3, eta = 1.25); roots behind (b) and ahead (a): the roots m = 1 with k < 0 and
+k > 0 closest to c/2 (calc_f3f.roots); tau = 2^-k, k = 6 .. 12 (1/64 .. 1/4096); NSTEPS = 400; 28 runs.  Grid and
+precision from calc_f3f.grid_f3f (rule of phase 3D with the group velocity of Gauss8, whose maximum is
+4.290 / sqrt(tau) + c); `python3 calc_f3f.py grids` lists them (L before the lengthening, at most 2 pi / |k_r|):
+  A  b: k = 6: L 540, N 6144, 192 bits | 7: 370, 5120, 224 | 8: 260, 4608, 224 | 9: 180, 4096, 288 | 10: 130, 4096, 320 |
+        11: 150, 6144, 416 | 12: 200, 11520, 512   (k_r = -18.09, -26.49, -38.39, -55.23, -79.07, -112.80, -160.51)
+     a: 540, 6912, 192 | 370, 6144, 224 | 260, 5120, 224 | 180, 4608, 288 | 130, 4096, 320 | 150, 6400, 416 |
+        200, 11520, 512                     (k_r = 23.27, 31.52, 43.35, 60.16, 83.99, 117.71, 165.41)
+  B  b: 520, 6144, 192 | 360, 5120, 192 | 250, 4608, 224 | 180, 4096, 256 | 130, 4096, 288 | 120, 5120, 352 |
+        140, 8192, 448                      (k_r = -18.61, -27.03, -38.94, -55.80, -79.65, -113.39, -161.10)
+     a: 520, 6400, 192 | 360, 6144, 192 | 250, 5120, 224 | 180, 4608, 256 | 130, 4096, 288 | 120, 5120, 352 |
+        140, 8192, 448                      (k_r = 22.38, 30.75, 42.64, 59.49, 83.33, 117.07, 164.78)
+
+Acceptance (rows_f3f_main.jsonl and rows_f3f_checks.jsonl).
+  A1  S_0 equals the one-step defect of defecto_arb_f3c.defect_arb (grid rule of phase 3C, computed in this phase)
+      within 1e-8 relative, in all 28 runs.
+  A2  tau = 1/64, soliton A, both roots: the median of the second half of S_n agrees with that of the long-double
+      relaxation of phase 3C (behind 0.6334472, ahead 0.6758375, 180 steps each) within 2e-4 relative.  (No phase-3C
+      relaxation exists for B.)
+  A3  every run clean (breathing < 1 %) and flat (spread <= 2e-4 and |drift| <= 2e-4).  A run failing A3 is repeated
+      once with twice the steps (box enlarged by the same rule) and its plateau taken from the second half of the
+      longer run; the repetition is reported.
+  A4  tau = 2^-12, A and B, both roots, first 60 steps with 64 more bits and tolerances 1e-16 and 1e-19:
+      max_n |S_n'/S_n - 1| <= 1e-6.
+  A5  tau = 2^-11, A, both roots, first 60 steps with L and N multiplied by 1.5 (same spacing), and with N multiplied
+      by 1.5 (finer spacing): max_n |S_n'/S_n - 1| <= 1e-6 in each.
+  A6  stage iteration until every Fourier increment is below 1e-13 |delta_B| / h (criterion "sup"): tau = 2^-9 (30
+      steps) and tau = 2^-12 (10 steps), A, both roots: max_n |S_n'/S_n - 1| <= 1e-8.
+  The hypotheses use accepted runs only; a verdict that needs a missing tau or an undefined estimate is "undecided".
+
+Estimator.  For each series (soliton, root) S_j = S(2^-(6+j)), j = 0 .. 6; D_j = S_j - S_{j-1}; r_j = D_j / D_{j-1};
+p_j = -log2 r_j; Aitken limits S_inf^(j) = S_j - D_j^2 / (D_j - D_{j-1}), j = 2 .. 6.  S_inf = S_inf^(6) if
+0 < r_6 < 1, otherwise not defined (the last three values do not approach a limit geometrically); uncertainty
+delta = |S_inf^(6) - S_inf^(5)|.
+
+Hypotheses.
+  M    the root behind grows at every halving, S_j > S_{j-1} for j = 1 .. 6, in both solitons.  (Nothing is fixed for
+       the root ahead, which may turn: see the expectation.)
+  DI   direct test of the dependence on the method: M holds and S_6 - 0.6000 > 2 u_6 for the root behind of both
+       solitons.  Then the Gauss8 factor at tau = 2^-12 already exceeds the Gauss6 limit, and a fortiori the Gauss4
+       limit, and the limits can be equal only if the growth reverses below the computed range.
+  BR   the two roots have the same limit: |S_inf(b) - S_inf(a)| <= max(2 sqrt(delta_b^2 + delta_a^2), 0.01) in both
+       solitons.  This tests the conjecture of phase 3E (a limit set at the resonance point, which both roots share).
+  U    the same limit for both solitons: |S_inf(A) - S_inf(B)| <= max(2 sqrt(delta_A^2 + delta_B^2), 0.01) for each root.
+  P    the law of Gauss6 (no tau^(1/2) term): 0 < r_6 < 1 and |p_6 - 1| <= 0.15 in all four series.
+  R3B  soliton A: S_inf of each root lies in the range of the phase-3B extrapolations of that root (behind
+       [0.503, 0.668], ahead [0.704, 0.745]).
+
+Expectation, not a criterion.  The phase-3C relaxations of Gauss8, soliton A, at tau from 0.111 to 0.0138 (twelve
+values behind, ten ahead) are smooth, unlike the phase-3B measurements at the smallest tau.  Behind, S grows from 0.512
+to 0.636; ahead it grows from 0.482 to 0.676 but flattens (0.6750, 0.6758, 0.6762 at the three smallest tau), 0.040
+above the root behind.  Fits to the 4 and 6 smallest tau give for the limit (and for tau = 2^-12):
+  behind: linear in tau^(1/2) 0.680 / 0.682 (0.674 / 0.676); linear in tau 0.656 / 0.655; quadratic in tau^(1/2)
+          0.676 / 0.668 (0.671 / 0.665), tau^(1/2) coefficient -0.32 / -0.18; free exponent 0.674 / 0.663 (p = 0.57 / 0.76);
+  ahead:  linear in tau^(1/2) 0.689 / 0.698; linear in tau 0.682 / 0.686; quadratic in tau^(1/2) 0.641 / 0.636 (0.650 /
+          0.647), tau^(1/2) coefficient +0.64 / +0.70, with a maximum near tau = 0.013, just below the measured range;
+          the free-exponent fit has no interior minimum;
+  a joint fit with a common limit and separate tau^(1/2) and tau terms gives 0.652 (residuals up to 3.2e-4).
+The kinematic factor alone would give tau^(1/2) coefficients of -+ S_inf (c/2) / sqrt(y*) = -+ 0.52 for A (with
+S_inf ~ 0.66), of the signs found in the quadratic fits.  So BR may hold only if the root ahead turns down below the measured range, and P is
+expected to fail (the fits suggest tau^(1/2) terms of opposite signs in the two roots).  DI is expected to hold: the
+root behind already gives 0.634 at tau = 1/64.
+
+Interpretation fixed in advance.  DI holding means that the limit depends on the method for a third method (Gauss8
+above Gauss6 above Gauss4).  BR holding is consistent with a limit that belongs to the method and is shared by its
+resonant roots, as the conjecture of phase 3E implies; BR failing means that the limit depends on the root, which that
+conjecture in its simple form does not allow.  U holding is consistent with a limit independent of the soliton.  P
+failing means that the absence of the tau^(1/2) term found in Gauss6 is not general.

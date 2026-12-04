@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.log
+*_results.json
+*_tables.txt
+/theory/f3h_teoria.json
+/manuscript/figures/
+/manuscript/tables.txt

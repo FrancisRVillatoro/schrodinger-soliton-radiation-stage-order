@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code or these data, please cite the article and this archive."
+title: "Code and data for \"Stage order and the small-step limit of time-step-induced radiation from Schrödinger solitons\""
+type: dataset
+authors:
+  - family-names: Villatoro
+    given-names: "Francisco R."
+    orcid: "https://orcid.org/0000-0003-4314-6213"
+    affiliation: "Universidad de Málaga"
+version: "1.0"
+license: MIT
+repository-code: "https://github.com/FrancisRVillatoro/schrodinger-soliton-radiation-stage-order"
+abstract: "Codes, result rows, frozen predictions and analysis scripts of a study of the small-step limit of the ratio between the radiation emitted per step by a moving soliton of the cubic nonlinear Schrödinger equation under implicit Runge–Kutta time stepping and its Born estimate, computed in ball arithmetic for the Gauss methods with two to five stages and the four-stage Lobatto IIIA method."
+keywords:
+  - "nonlinear Schrödinger equation"
+  - "implicit Runge–Kutta methods"
+  - "stage order"
+  - "numerical solitons"
+  - "resonant radiation"
+  - "exponential asymptotics"
+references:
+  - type: unpublished
+    title: "Stage order and the small-step limit of time-step-induced radiation from Schrödinger solitons"
+    authors:
+      - family-names: Villatoro
+        given-names: "Francisco R."
+    year: 2026
+    notes: "Manuscript submitted for publication"

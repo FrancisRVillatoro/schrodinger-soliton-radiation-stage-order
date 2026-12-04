@@ -1,0 +1,34 @@
+Phase 3D. Amendment to the computation frozen at 2026-11-14T14:12:49Z (predicciones_f3d.txt, CONGELADO_f3d.sha256).
+Criteria, hypotheses, thresholds, tau values, NSTEPS, precision, N and the stopping rule of the stage iteration are
+unchanged.  Only the box length (by less than 2 pi / |k_r|, at most 0.28) and the way w^(k_r) is evaluated change.
+
+What failed.  The first run of the stage "main" (started 14:13:00Z, stopped about 15:05Z) completed only B0.0005,
+with S_n = 1.2231e68 at every step, S_0 included, and a constant phase: acceptance criterion A1 failed by 68 orders
+of magnitude.  The runs A0.0005 (past step 250 of 400) and A0.001 (about 20 steps) were stopped before writing any
+row.  No value of S at tau < 0.016 other than that artefact was obtained.
+
+Cause.  w^(k_r) was the trapezoidal sum over the box at the non-grid wavenumber k_r, evaluated from the Fourier
+coefficients with Dirichlet weights.  The grid function is the periodization of the deviation, whose tails at the
+edges of the box (those of e0, V and w, of order exp(-eta L / 2) times their amplitude) enter that sum through the
+jump of the periodized function.  The box rule taken from phase 3C bounds exp(-3 eta L / 2), the decay of G, which
+was the only box sum of the one-step defect; it does not bound exp(-eta L / 2).  At tau = 0.0005 (B) the tails exceed
+the signal by about 1e68; at tau >= 0.004 they stay below it, which is why the validation at tau = 0.016 did not see
+the problem.
+
+Fix.  The box is lengthened by less than 2 pi / |k_r| so that k_r = -2 pi m / L is a grid wavenumber (m the smallest
+integer for which L is not shortened), and w^(k_r) is the coefficient of that mode, h (-1)^m W_{N-m}.  By Poisson
+summation it is the transform on the line of the deviation at k_r, whatever its tails.  The box truncation of the
+dynamics itself remains bounded by exp(-3 eta L / 2) as in phase 3C.  The stopping rule of the run (fastest linear
+wave within 90 % of half the box) is kept, although the grid-mode projection no longer needs it.
+
+Checks of the fix before rerunning (no value of S beyond the first increment was computed at tau < 0.016):
+  tau = 0.016 A, 12 steps on the grid of phase 3C (L 120 -> 120.26): S_n agrees with the first, non-grid projection
+    within 8e-9 (the precision of the printed values) and with the long-double relaxation of phase 3C within 7.1e-7;
+  tau = 0.002 A (L 130 -> 130.0001): S_0 = 0.7983489329332125464, S_D of phase 3C 0.7983489329332125 (equal to 16
+    digits);
+  tau = 0.0005 B (L 200 -> 200.0158): S_0 = 0.87968769379085744, defecto_arb_f3c.defect_arb 0.87968769379085746 +- 8e-22.
+S_0 is the one-step defect (the quantity of A1), not one of the hypotheses.
+
+All runs of the stages "main" and "checks" are repeated with the amended code.  The discarded output, its log and the
+frozen versions of relax_arb_f3d.py and calc_f3d.py (whose hashes are those of CONGELADO_f3d.sha256) are kept in
+descartado_rejilla_no_resonante/.

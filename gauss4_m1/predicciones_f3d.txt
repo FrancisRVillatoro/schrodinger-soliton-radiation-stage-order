@@ -1,0 +1,82 @@
+Phase 3D. Criteria fixed before computing anything of this phase below tau = 0.016.
+
+Done before freezing (and only this).  (1) Validation of relax_arb_f3d.py at tau = 0.016, soliton A, on the grid of
+phase 3C (L = 120, N = 1536, 192 bits), 12 steps with each stopping criterion: S_0 = 0.66017042761866 against S_D =
+0.66017042761872 of phase 3C (relative difference 9e-14); the two criteria agree within 2e-16; the first 12 increments
+agree with the long-double relaxation of phase 3C within 7.1e-7 (its round-off at this tau).  (2) Blind timing: two
+steps at tau = 0.0005 (A and B) and at tau = 0.001 (A), printing only cpu time and iteration counts (13-14 iterations
+per step; 30.8 s, 20.9 s and 8.5 s for the two steps, set-up included).  No value of S at tau < 0.016 was printed or
+stored.
+
+Question.  What is the Gauss4 factor S = A/A_B of the dominant resonant branch (root m = 1, behind the soliton) below
+the measured range, down to tau = 0.0005, and is its limit as tau -> 0 equal to 0.575, the lower end of the a
+posteriori extrapolations of the measured factor in phases 2-3B (0.576-0.603)?
+
+Quantity.  Phase 3C found that iterating the scheme from the continuous soliton and following the radiation produced
+per step at k_r reproduces the measured factor (within 0.1 % in 54 of 63 clean runs; Gauss4 A and B at tau ~ 0.015-0.02
+within 1e-4).  Here, with relax_arb_f3d.relax_arb (the algorithm of defecto_f3c.relax in python-flint ball
+arithmetic, radii discarded after every iteration):
+  S_n       |w_{n+1}^(k_r) - w_n^(k_r)| / |delta_B(k_r)|, n = 0 .. NSTEPS - 1; S_0 is the one-step S_D of phase 3C.
+  S_inst,n  S_n f(eta) / f(eta_n), f(e) = (e^2 + q^2) / cosh(pi q / (2 e)), q = k_r - c/2, eta_n = eta + (mean of the
+            changes of the estimated width after steps n and n + 1 with respect to n = 0).  Unlike phase 3C, the width
+            enters through its change from n = 0, which removes the static bias of the peak interpolation.
+  S(tau)    median of S_inst,n over the second half of the run (n >= NSTEPS/2), as in phase 3C.
+  u(tau)    max(spread, |drift|) S(tau); spread = half the interquartile range of the second half / S; drift =
+            (median of the last quarter - median of the third quarter) / S.
+  breathing f(eta_max) / f(eta_min) - 1 over the second half (phase 3C: a run is clean if breathing < 1 %).
+
+Computation.  Gauss4; solitons A (c = 4, eta = 1) and B (c = 3, eta = 1.25); tau = 0.016 * 2^-j, j = 0 .. 5
+(0.016, 0.008, 0.004, 0.002, 0.001, 0.0005); NSTEPS = 400.  Grid and precision from calc_f3d.grid_f3d: truncation,
+resolution and precision of phase 3C (box truncation exp(-3 eta L/2) below the signal, spectrum resolved beyond
+|k_r| + c + 10 eta, E/ln 2 + 130 bits with E = pi |k_r - c/2| / (2 eta)), the box enlarged where the stopping rule of
+phase 3C (fastest linear wave within 90 % of half the box) would not allow 400 steps, and N a 5-smooth multiple of 256:
+  A  0.016: L 360, N 4608, 192 bits | 0.008: 250, 4096, 224 | 0.004: 170, 3840, 288 | 0.002: 130, 4608, 352 |
+     0.001: 180, 9216, 480 | 0.0005: 270, 23040, 672        (k_r = -22.26, -35.61, -56.80, -90.43, -143.80, -228.52)
+  B  0.016: 350, 4608, 192 | 0.008: 240, 4608, 224 | 0.004: 170, 4608, 256 | 0.002: 120, 4608, 320 |
+     0.001: 130, 7680, 448 | 0.0005: 200, 18432, 608        (k_r = -24.56, -39.25, -62.57, -99.57, -158.31, -251.56)
+Stage iteration warm-started and stopped when the k_r projection of the increment is below 1e-13 |delta_B| in two
+consecutive iterations (at least 4) and the largest Fourier increment is below 1e-16 of the largest coefficient.
+
+Acceptance (rows_f3d_main.jsonl and rows_f3d_checks.jsonl).
+  A1  S_0 equals S_D of phase 3C (defecto_arb_f3c.defect_arb on the grid of calc_f3c.grid_for; at tau = 0.0005,
+      computed in this phase with the same code and rule) within 1e-8 relative, every tau and soliton.
+  A2  tau = 0.016: the median of the second half of S_n agrees with that of the long-double relaxation of phase 3C
+      (A 0.5243527, 267 steps; B 0.5409696, 278 steps) within 2e-4 relative.
+  A3  every run clean (breathing < 1 %) and flat (spread <= 2e-4 and |drift| <= 2e-4).  A run failing A3 is repeated
+      once with twice the steps (box enlarged by the same rule) and its plateau taken from the second half of the
+      longer run; the repetition is reported.
+  A4  tau = 0.0005, A and B, first 60 steps with 64 more bits and tolerances 1e-16 and 1e-19:
+      max_n |S_n'/S_n - 1| <= 1e-6.
+  A5  tau = 0.001, A, first 60 steps with L and N multiplied by 1.5 (same spacing), and with N multiplied by 1.5
+      (finer spacing): max_n |S_n'/S_n - 1| <= 1e-6 in each.
+  A6  stage iteration until every Fourier increment is below 1e-13 |delta_B| / h (criterion "sup"): tau = 0.002 A
+      (30 steps) and tau = 0.0005 A (10 steps): max_n |S_n'/S_n - 1| <= 1e-8.
+  The hypotheses use accepted runs only; a verdict that needs a missing tau is "undecided".
+
+Hypotheses.  For each soliton S_j = S(0.016 * 2^-j), D_j = S_j - S_{j-1} (j >= 1), r_j = D_j / D_{j-1} (j >= 2),
+local exponent p_j = -log2 r_j (model S = S_inf + a tau^p).  Aitken limit of three consecutive values
+S_inf^(j) = S_j - D_j^2 / (D_j - D_{j-1}).  Estimate S_inf = S_inf^(5) (tau = 0.002, 0.001, 0.0005); uncertainty
+delta = |S_inf^(5) - S_inf^(4)|.
+  M    S_j > S_{j-1} for j = 1 .. 5 (S grows as tau decreases, as at every measured point).
+  D    direct test, without extrapolation: M holds and S_5 - 0.575 > 2 u_5.  If D holds, the computed factor at
+       tau = 0.0005 is already above 0.575, and 0.575 can be the limit only if the growth reverses below the computed
+       range.  If S_5 + 2 u_5 < 0.575 the direct test is not reached and the comparison rests on H; in between,
+       undecided.
+  H    |S_inf - 0.575| <= max(2 delta, 0.01) for both solitons.
+  U    |S_inf(A) - S_inf(B)| <= max(2 sqrt(delta_A^2 + delta_B^2), 0.01) (the same limit for both solitons).
+  R3B  S_inf in [0.576, 0.603] for both solitons (the range of the a posteriori extrapolations of phases 2-3B).
+  P    the tau^(1/2) model used in phases 2-3B is consistent iff |p_5 - 0.5| <= 0.1 for both solitons.  (The one-step
+       defect of phase 3C approached its limit as tau^(1/4); |k_r| grows as (12/c)^(1/3) tau^(-2/3), so tau^(1/3) is
+       another natural variable.)
+
+Expectation, not a criterion.  Fits of the phase-2 measurements (tau >= 0.0149) give, for tau = 0.0005 and the limit:
+  A: linear in tau^(1/2), 4 and 6 smallest tau: 0.582 / 0.595, 0.584 / 0.597; quadratic, 6: 0.573 / 0.581;
+     free exponent, 6: 0.569 / 0.574 (p = 0.68).
+  B: linear, 4 and 6: 0.581 / 0.590, 0.593 / 0.603; quadratic, 6: 0.571 / 0.576; free exponent, 6: 0.566 / 0.568 (p = 0.77).
+  A linear extrapolation in tau^(1/3) of the two smallest measured tau of A would give about 0.64.  The models
+  disagree by more than the distance to 0.575; the computation is meant to discriminate between them.
+
+Interpretation fixed in advance.  D holding excludes 0.575 as the limit of a monotone sequence.  H holding means that
+the computed factors are compatible with 0.575 within the uncertainty of the extrapolation; H failing with D not
+reached means they are not.  U holding is consistent with a limit that depends on the method only (a constant of the
+inner problem of Gauss4 near the complex singularity of the soliton), not on the soliton.

@@ -1,0 +1,27 @@
+Phase 3I. Repair of the acceptance check A1, fixed after the first job of the phase and before computing the repair.
+
+What happened.  In the first job (Slurm 3868581, rows_f3i_*.jsonl) A1 failed in two runs of the series g8m2 that enter
+its criteria: Bb2^-9 (S_0/S_D - 1 = 5.6e-8) and Bb2^-11 (S_D meaningless).  In both, the reference one-step defect of
+defecto_arb_f3i.defect_arb did not converge.  Its stage iteration works on balls; the radii grow with every transform,
+the increments stopped decreasing at 7.3e-79 and 9.2e-98, above the tolerances 3e-99 and 1.3e-224, then grew to
+1.4e-76 and 3.9e-91 until the stagnation rule stopped the iteration, and the ball radius of S_D ended at 3.1e-4 and
+7.6e106.  The reference therefore says itself that it cannot test S_0 at 1e-8 in those runs.  In the same runs the
+relaxation, which iterates on midpoints, is confirmed by A4 (64 more bits, 2^-11) and A6 (criterion "sup", 2^-9 and
+2^-11): their first increments equal those of the main runs within 4.4e-16 and 6.7e-16.  All the frozen references of
+g8m2 and g10m2 stopped above their tolerance (those of l4 reached it), but the ball radius of S_D stayed below 1e-13 in
+all of them except the two above and g10m2 Ba2^-11 (radius 5.9e-6, A1 = 9.2e-10, passed).
+
+Repair.  defecto_ref_f3i.defect_arb_mid is defect_arb with the stage iteration on midpoints (Vh replaced by its midpoints
+after each iteration, as relax_arb does with all its arrays); the refined root k_r, the grid (rule of phase 3C), the
+precision, the tolerance max(2^(-prec+24), exp(-E) 1e-15), the stopping rule and the final evaluation are unchanged.
+calc_A1_f3i.py recomputes with it the reference of the 28 runs (job_A1_f3i.sh), and rows_A1_f3i.jsonl records, besides
+S_D', whether the iteration reached its tolerance.
+
+Criterion.  A1' holds in a run when the repaired reference reached its tolerance and |S_0 / S_D' - 1| <= 1e-8.  The
+acceptance of each series is decided again with A1' in place of A1, with A3-A6 unchanged; the hypotheses are then
+decided by veredicto_f3i.py, unchanged.  If A1' fails in a run that enters the criteria of g8m2 (tau <= 2^-8), T1 stays
+not accepted.  For g10m2 and l4, accepted with A1, A1' is reported.  A1 as frozen and its failures are reported as well.
+
+Checks after freezing and before sending (local, reported in the phase report): defect_arb_mid against the frozen
+defect_arb on g8m2 Bb2^-6, whose frozen reference converged (ball radius 3.0e-20), and the repaired reference on
+g8m2 Bb2^-9.

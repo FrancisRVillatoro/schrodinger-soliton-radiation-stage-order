@@ -1,0 +1,78 @@
+Phase 3E. Criteria fixed before computing anything of this phase below tau = 2^-6 = 1/64.
+
+Done before freezing (and only this).  (1) Validation of relax_arb_f3e.py (relax_arb_f3d.py of phase 3D with explicit
+loops for three stages) at tau = 1/64, soliton A, on the grid of the phase-3C relaxation (L = 240, N = 6144, 192 bits),
+12 steps: S_0 = 0.68040867898326 against S_D = 0.68040867898327 of phase 3C (long double; relative difference 1e-14);
+the first 12 increments agree with the long-double relaxation of phase 3C within 1.8e-7 (its round-off); on a smaller
+grid the three-stage loops and the generic loops give identical increments.  (2) Blind timing: two steps at tau = 2^-12
+for A and B, printing only cpu time and iteration counts (11 iterations per step; 20.8 s and 11.7 s for the two steps,
+set-up included).  No value of S at tau < 1/64 was printed or stored.
+
+Question.  What is the limit as tau -> 0 of the Gauss6 factor S = A/A_B of the dominant resonant branch (root m = 1,
+behind the soliton), is it the same for both solitons, and does it differ from the Gauss4 limit found in phase 3D
+(0.5750 +- 0.0001 in both solitons), that is, does the limit depend on the method?
+
+Background.  Gauss6 has theta(y) = 2 pi at the finite value y* = sqrt(60) (zero of the imaginary part of
+P(-iy) = 1 - iy/2 - y^2/10 + iy^3/120), so |k_r| ~ sqrt(y*/tau) grows as tau^(-1/2), whereas for Gauss4 theta only
+tends to 2 pi and |k_r| ~ (12/c)^(1/3) tau^(-2/3).  In phase 3D the distance of the Gauss4 factor to its limit decreased
+as tau^(2/3), the exponent of 1/|k_r|, and the kinematic factor |k_r|/|q|, q = k_r - c/2, accounted for 94-99 % of it
+(both found after seeing the data).  Phase 3B extrapolated the measured Gauss6 factor, with models in tau^(1/2), to
+0.6031-0.6236 (A) and 0.5995-0.6124 (B).
+
+Quantity, computation and estimator: those of phase 3D (predicciones_f3d.txt and its amendment), with Gauss6:
+  S_n, S_inst,n, S(tau) = median of S_inst,n over the second half of the run, u(tau), breathing, as in phase 3D;
+  relax_arb_f3e.relax_arb with the box lengthened by less than 2 pi / |k_r| so that k_r is a grid wavenumber and the
+  projection taken from that mode; stage iteration stopped with the k_r criterion (1e-13, 1e-16, at least 4).
+Solitons A (c = 4, eta = 1) and B (c = 3, eta = 1.25); tau = 2^-k, k = 6 .. 12 (1/64 .. 1/4096); NSTEPS = 400.  Grid
+and precision from calc_f3e.grid_f3e (rule of phase 3D with the group velocity of Gauss6):
+  A  k = 6: L 450, N 5120, 192 bits | 7: 310, 4608, 224 | 8: 220, 3840, 256 | 9: 150, 3840, 288 | 10: 120, 3840, 352 |
+     11: 160, 6912, 416 | 12: 220, 13824, 544     (k_r = -18.62, -27.58, -40.38, -58.63, -84.55, -121.31, -173.39)
+  B  k = 6: 440, 5120, 192 | 7: 300, 4608, 192 | 8: 210, 3840, 224 | 9: 150, 3840, 256 | 10: 120, 4096, 288 |
+     11: 120, 6144, 384 | 12: 140, 9216, 480       (k_r = -19.33, -28.38, -41.27, -59.59, -85.58, -122.40, -174.52)
+(L before the lengthening, at most 2 pi / |k_r| = 0.34.)
+
+Acceptance (rows_f3e_main.jsonl and rows_f3e_checks.jsonl).
+  A1  S_0 equals the one-step defect of defecto_arb_f3c.defect_arb (grid rule of phase 3C, computed in this phase)
+      within 1e-8 relative, every tau and soliton.
+  A2  tau = 1/64: the median of the second half of S_n agrees with that of the long-double relaxation of phase 3C
+      (A 0.5733132, 213 steps; B 0.5863969, 220 steps) within 2e-4 relative.
+  A3  every run clean (breathing < 1 %) and flat (spread <= 2e-4 and |drift| <= 2e-4).  A run failing A3 is repeated
+      once with twice the steps (box enlarged by the same rule) and its plateau taken from the second half of the
+      longer run; the repetition is reported.
+  A4  tau = 2^-12, A and B, first 60 steps with 64 more bits and tolerances 1e-16 and 1e-19:
+      max_n |S_n'/S_n - 1| <= 1e-6.
+  A5  tau = 2^-11, A, first 60 steps with L and N multiplied by 1.5 (same spacing), and with N multiplied by 1.5
+      (finer spacing): max_n |S_n'/S_n - 1| <= 1e-6 in each.
+  A6  stage iteration until every Fourier increment is below 1e-13 |delta_B| / h (criterion "sup"): tau = 2^-9 A
+      (30 steps) and tau = 2^-12 A (10 steps): max_n |S_n'/S_n - 1| <= 1e-8.
+  The hypotheses use accepted runs only; a verdict that needs a missing tau is "undecided".
+
+Hypotheses.  For each soliton S_j = S(2^-(6+j)), j = 0 .. 6; D_j = S_j - S_{j-1}; r_j = D_j / D_{j-1}; p_j = -log2 r_j;
+Aitken limits S_inf^(j) = S_j - D_j^2 / (D_j - D_{j-1}), j = 2 .. 6.  Estimate S_inf = S_inf^(6) (tau = 2^-10, 2^-11,
+2^-12); uncertainty delta = |S_inf^(6) - S_inf^(5)|.
+  M    S_j > S_{j-1} for j = 1 .. 6.
+  DI   direct test of the dependence on the method, without extrapolation: M holds and S_6 - 0.5750 > 2 u_6 for both
+       solitons.  Then the Gauss6 factor at tau = 2^-12 already exceeds the Gauss4 limit, and the two limits can be
+       equal only if the growth reverses below the computed range.  If S_6 + 2 u_6 < 0.5750 for a soliton the direct
+       test is not reached; otherwise undecided.
+  I    the Gauss6 limit equals the Gauss4 limit: |S_inf - 0.5750| <= max(2 delta, 0.005) for both solitons.
+  U    |S_inf(A) - S_inf(B)| <= max(2 sqrt(delta_A^2 + delta_B^2), 0.01) (the same limit for both solitons).
+  R3B  S_inf in [0.5995, 0.6236] for both solitons (the range of the extrapolations of phase 3B).
+  P    the exponent of 1/|k_r|: |p_6 - 0.5| <= 0.1 for both solitons.  This tests whether the phase-3D finding (the
+       distance to the limit decreases as 1/|k_r|) holds for Gauss6, for which 1/|k_r| ~ tau^(1/2).
+  K    the kinematic factor: at tau = 2^-12, S_inf (c/2)/|q| lies between 0.8 and 1.2 times S_inf - S_6 for both
+       solitons.  This tests whether the phase-3D finding (|k_r|/|q| accounts for most of the correction) holds.
+
+Expectation, not a criterion.  Fits of the phase-3C relaxations of Gauss6 at the measured tau (more precise than the
+measurements at the three smallest tau) give for tau = 2^-12 and the limit:
+  A: linear in tau^(1/2), 4 and 6 smallest tau: 0.615 / 0.621, 0.617 / 0.623; quadratic, 6: 0.602 / 0.604;
+     free exponent, 6: 0.600 / 0.600 (p = 0.85).
+  B: linear, 4 and 6: 0.607 / 0.609, 0.610 / 0.613; quadratic, 6: 0.601 / 0.602; free exponent, 6: 0.600 / 0.600 (p = 0.86).
+In the measured range S |q| / |k_r| decreases as tau decreases below 0.04 (A from 0.642 at tau = 0.04 to 0.634 at
+0.0138; B from 0.653 at 0.111 to 0.627 at 0.01), so K may well fail; the free-exponent fits suggest that P fails too.  The
+measured factor of B at tau = 0.01 (0.5904, relaxation 0.5908) already exceeds 0.5750, so DI is expected to hold if
+the growth continues.
+
+Interpretation fixed in advance.  DI holding means that the limit depends on the method (Gauss6 above Gauss4).  U
+holding is consistent with a limit that depends on the method only.  P and K failing mean that the two regularities
+found after the fact in phase 3D are specific to Gauss4 (or to the regime y -> infinity of its resonance), not general.

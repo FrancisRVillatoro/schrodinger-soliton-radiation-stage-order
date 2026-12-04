@@ -1,0 +1,24 @@
+{
+  "title": "Code and data for \"Stage order and the small-step limit of time-step-induced radiation from Schrödinger solitons\"",
+  "description": "<p>Codes, result rows, frozen predictions and analysis scripts of the article <em>Stage order and the small-step limit of time-step-induced radiation from Schrödinger solitons</em> by F. R. Villatoro. The article studies the radiation that implicit Runge–Kutta methods make a moving soliton of the cubic nonlinear Schrödinger equation emit, and the limit, as the time step tends to zero, of the ratio between the radiation emitted per step by the relaxed numerical soliton and its Born estimate, which depends on the method only through its stage order.</p><p>The archive contains the codes of the relaxation of the numerical soliton from the exact soliton in ball arithmetic at the resonant roots of the Gauss methods with two to five stages and of the four-stage Lobatto IIIA method, their acceptance checks and job scripts, the result rows of all the computations, the files with the predictions and acceptance criteria fixed before each series was computed together with their SHA-256 hashes, the scripts of the theory and their symbolic checks, and the scripts that draw the figure panels and print the table rows of the article. See README.md for the correspondence between files and the sections, tables and figures of the article.</p>",
+  "upload_type": "dataset",
+  "access_right": "open",
+  "license": "mit",
+  "version": "1.0",
+  "creators": [
+    {
+      "name": "Villatoro, Francisco R.",
+      "affiliation": "Universidad de Málaga",
+      "orcid": "0000-0003-4314-6213"
+    }
+  ],
+  "keywords": [
+    "nonlinear Schrödinger equation",
+    "implicit Runge–Kutta methods",
+    "stage order",
+    "numerical solitons",
+    "resonant radiation",
+    "exponential asymptotics"
+  ],
+  "notes": "Funding: Universidad de Málaga, Spain, project PRO-B4-2026-011 of its Plan Propio de Investigación, Transferencia y Divulgación Científica. Computations: Picasso Supercomputer of the SCBI (Supercomputing and Bioinformatics) center of the University of Malaga."
+}
